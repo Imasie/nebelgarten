@@ -2,7 +2,7 @@
 const {app, BrowserWindow, ipcMain, shell, protocol, net, Menu} = require("electron");
 const fs = require("fs"), path = require("path"), {pathToFileURL} = require("url");
 const CFG = JSON.parse(fs.readFileSync(path.join(__dirname, "update.json"), "utf8")); // {repo, version, shell}
-const API = process.env.NG_UPDATE_API || "https://api.github.com";
+const RAW = process.env.NG_UPDATE_RAW || "https://raw.githubusercontent.com";
 const BUILTIN = path.join(__dirname, "game");
 const USERGAME = () => path.join(app.getPath("userData"), "game");
 const readNum = f => { try{ return parseInt(fs.readFileSync(f, "utf8"), 10) || 0; }catch(e){ return 0; } };
@@ -13,22 +13,21 @@ let win = null;
 
 protocol.registerSchemesAsPrivileged([{scheme:"app", privileges:{standard:true, secure:true, supportFetchAPI:true}}]);
 
+// Updates liegen im öffentlichen GitHub-Repo: update/version.json und update/index.html
 async function checkUpdate(){
   if(!CFG.repo) return {status:"error"};
+  const base = `${RAW}/${CFG.repo}/main/update/`, bust = "?t=" + Date.now();
   try{
-    const res = await net.fetch(`${API}/repos/${CFG.repo}/releases/latest`, {headers:{"User-Agent":"Nebelgarten-Updater", "Accept":"application/vnd.github+json"}});
+    const res = await net.fetch(base + "version.json" + bust, {headers:{"User-Agent":"Nebelgarten-Updater"}, cache:"no-store"});
     if(!res.ok) return {status:"error"};
-    const rel = await res.json();
-    const v = parseInt(String(rel.tag_name || "").replace(/\D/g, ""), 10) || 0;
+    const info = await res.json();
+    const v = parseInt(info.version, 10) || 0;
     if(v <= curVersion()) return {status:"none", version:curVersion()};
-    const needShell = parseInt((String(rel.body || "").match(/app-version:\s*(\d+)/i) || [])[1] || "0", 10);
-    if(needShell > (CFG.shell || 1)) return {status:"setup", version:v, url:rel.html_url};
-    const asset = (rel.assets || []).find(a => a.name === "index.html");
-    if(!asset) return {status:"error"};
-    const g = await net.fetch(asset.browser_download_url, {headers:{"User-Agent":"Nebelgarten-Updater"}});
+    if((parseInt(info.app, 10) || 1) > (CFG.shell || 1)) return {status:"setup", version:v, url:`https://github.com/${CFG.repo}/releases`};
+    const g = await net.fetch(base + "index.html" + bust, {headers:{"User-Agent":"Nebelgarten-Updater"}, cache:"no-store"});
     if(!g.ok) return {status:"error"};
     const html = await g.text();
-    if(!html.includes("GAME_VERSION")) return {status:"error"};
+    if(!html.includes(`const GAME_VERSION = ${v};`)) return {status:"error"};
     const dir = USERGAME(); fs.mkdirSync(dir, {recursive:true});
     fs.copyFileSync(path.join(BUILTIN, "three.min.js"), path.join(dir, "three.min.js"));
     fs.writeFileSync(path.join(dir, "index.html.neu"), html);

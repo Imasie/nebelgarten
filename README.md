@@ -4,8 +4,7 @@ Ein gruseliges Verfolgungsspiel: Vier Kinder gegen den Laternenmann.
 
 ## Spielen
 
-1. Unter **Releases** (rechts) die neueste Version öffnen.
-2. `Nebelgarten-Setup.exe` herunterladen und starten.
+1. `Nebelgarten-Setup.exe` herunterladen (Link bekommst du von Patrick oder unter **Releases** rechts) und starten.
 3. Windows zeigt vielleicht „Der Computer wurde durch Windows geschützt“. Dann auf **Weitere Informationen** und **Trotzdem ausführen** klicken.
 
 Das Spiel sucht beim Start selbst nach Updates und bietet sie zum Neustart an.
@@ -17,7 +16,14 @@ Das Spiel sucht beim Start selbst nach Updates und bietet sie zum Neustart an.
 3. Der Host fügt den Code in der Lobby ein und schickt den Antwort-Code zurück.
 4. Der Freund fügt den Antwort-Code ein und klickt auf **Verbinden**.
 
+## Ein Update veröffentlichen
+
+1. In `spiel/index.html` die Zahl bei `const GAME_VERSION` erhöhen.
+2. `update/index.html` ist dieselbe Datei, nur mit `<script src="three.min.js">` statt dem cdnjs-Link.
+3. In `update/version.json` dieselbe Zahl eintragen. Die App lädt das Update beim nächsten Start.
+
 ## Ordner
 
 - `spiel/index.html` – das Spiel
+- `update/` – das holt sich die App als Update
 - `app/` – Windows-App (Electron) mit Update-System und Setup-Skript
