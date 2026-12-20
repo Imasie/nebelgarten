@@ -4,7 +4,7 @@ Ein gruseliges Verfolgungsspiel: Vier Kinder gegen den Laternenmann.
 
 ## Spielen
 
-1. `Nebelgarten-Setup.exe` herunterladen (Link bekommst du von Patrick oder unter **Releases** rechts) und starten.
+1. [Nebelgarten-Setup.exe herunterladen](https://github.com/Imasie/nebelgarten/raw/main/download/Nebelgarten-Setup.exe) und starten.
 3. Windows zeigt vielleicht „Der Computer wurde durch Windows geschützt“. Dann auf **Weitere Informationen** und **Trotzdem ausführen** klicken.
 
 Das Spiel sucht beim Start selbst nach Updates und bietet sie zum Neustart an.
